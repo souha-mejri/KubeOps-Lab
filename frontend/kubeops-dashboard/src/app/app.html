@@ -1,0 +1,360 @@
+
+<div class="app-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">K</div>
+      <div class="brand-text">
+        <h2>KubeOps</h2>
+        <span>LAB</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">PLATFORM</p>
+
+      <a class="nav-item active">
+        <span class="nav-icon">▦</span>
+        <span>Overview</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">◈</span>
+        <span>Nodes</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▣</span>
+        <span>Pods</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▤</span>
+        <span>Deployments</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">OBSERVABILITY</p>
+
+      <a class="nav-item">
+        <span class="nav-icon">⌁</span>
+        <span>Diagnostics</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">◷</span>
+        <span>Events</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-indicator"></div>
+      <div>
+        <strong>Cluster Monitor</strong>
+        <span>Monitoring active</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb">Platform / Overview</p>
+        <h1>Cluster Overview</h1>
+      </div>
+
+      <div class="cluster-status">
+        <span class="status-dot"></span>
+        <span>Cluster connected</span>
+      </div>
+    </header>
+
+    <!-- Welcome -->
+    <section class="welcome-section">
+      <div>
+        <h2>Infrastructure at a glance</h2>
+        <p>Monitor your Kubernetes cluster and detect infrastructure issues.</p>
+      </div>
+
+      <div class="cluster-version">
+        <span>KUBERNETES</span>
+        <strong>v1.34.13</strong>
+      </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+      <!-- Nodes -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span>Cluster Nodes</span>
+          <span class="stat-icon blue">N</span>
+        </div>
+
+        <h2>{{ overview ? overview.cluster.total_nodes : '—' }}</h2>
+
+        <p class="stat-description">
+          {{ overview ? overview.cluster.ready_nodes + ' ready nodes' : 'Loading nodes...' }}
+        </p>
+
+        <span class="stat-status healthy">
+          ● {{ overview ? 'Live data' : 'Loading' }}
+        </span>
+      </article>
+
+      <!-- Pods -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span>Total Pods</span>
+          <span class="stat-icon purple">P</span>
+        </div>
+
+        <h2>{{ overview ? overview.pods.total : '—' }}</h2>
+
+        <p class="stat-description">
+          {{ overview ? overview.pods.running + ' running · ' + overview.pods.failed + ' failed' : 'Loading pods...' }}
+        </p>
+
+        <span class="stat-status healthy">
+          ● {{ overview ? 'Live data' : 'Loading' }}
+        </span>
+      </article>
+
+      <!-- Namespaces -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span>Namespaces</span>
+          <span class="stat-icon cyan">NS</span>
+        </div>
+
+        <h2>{{ overview ? overview.namespaces.total : '—' }}</h2>
+
+        <p class="stat-description">
+          {{ overview ? overview.namespaces.active + ' active namespaces' : 'Loading namespaces...' }}
+        </p>
+
+        <span class="stat-status healthy">
+          ● {{ overview ? 'Live data' : 'Loading' }}
+        </span>
+      </article>
+
+      <!-- Diagnostics -->
+      <article class="stat-card">
+        <div class="stat-header">
+          <span>Diagnostic Findings</span>
+          <span class="stat-icon orange">!</span>
+        </div>
+
+        <h2>
+          {{ diagnostics ? diagnostics.total_findings : '—' }}
+        </h2>
+
+        <p class="stat-description">
+          {{ diagnostics
+            ? diagnostics.warning_findings + ' warnings · ' + diagnostics.critical_findings + ' critical'
+            : 'Loading diagnostics...' }}
+        </p>
+
+        <span class="stat-status"
+          [class.healthy]="diagnostics?.overall_status === 'healthy'"
+          [class.warning]="diagnostics?.overall_status === 'warning'"
+          [class.critical]="diagnostics?.overall_status === 'critical'">
+          ● {{ diagnostics ? diagnostics.overall_status : 'Loading' }}
+        </span>
+      </article>
+
+    </section>
+
+    <!-- Cluster Health and Diagnostic Summary -->
+    <section class="content-grid">
+
+      <!-- Cluster Health -->
+      <article class="panel cluster-panel">
+
+        <div class="panel-header">
+          <div>
+            <h3>Cluster Health</h3>
+            <p>Current infrastructure status</p>
+          </div>
+
+          <span class="health-badge">
+            {{ diagnostics?.overall_status || 'Loading' }}
+          </span>
+        </div>
+
+        <div class="health-overview">
+
+          <div class="health-circle">
+            <div>
+              <strong>
+                {{ overview && overview.cluster.total_nodes > 0
+                  ? ((overview.cluster.ready_nodes / overview.cluster.total_nodes) * 100 | number:'1.0-0') + '%'
+                  : '—' }}
+              </strong>
+              <span>Nodes Ready</span>
+            </div>
+          </div>
+
+          <div class="health-details">
+
+            <div>
+              <span class="legend-dot green"></span>
+              <span>Healthy nodes</span>
+              <strong>{{ overview?.cluster?.ready_nodes ?? '—' }}</strong>
+            </div>
+
+            <div>
+              <span class="legend-dot gray"></span>
+              <span>Not ready</span>
+              <strong>{{ overview?.cluster?.not_ready_nodes ?? '—' }}</strong>
+            </div>
+
+            <div>
+              <span class="legend-dot orange"></span>
+              <span>Critical issues</span>
+              <strong>{{ diagnostics?.critical_findings ?? '—' }}</strong>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <!-- Diagnostic Summary -->
+      <article class="panel diagnostics-panel">
+
+        <div class="panel-header">
+          <div>
+            <h3>Diagnostic Summary</h3>
+            <p>Automated cluster analysis</p>
+          </div>
+
+          <span class="diagnostic-icon">⌁</span>
+        </div>
+
+        <div class="diagnostic-result">
+
+          <div class="success-icon">
+            {{ diagnostics?.overall_status === 'healthy' ? '✓' : '!' }}
+          </div>
+
+          <div>
+            <strong>
+              {{ diagnostics?.overall_status === 'healthy'
+                ? 'No issues detected'
+                : diagnostics
+                  ? diagnostics.total_findings + ' issues detected'
+                  : 'Analyzing cluster...' }}
+            </strong>
+
+            <p>
+              {{ diagnostics?.overall_status === 'healthy'
+                ? 'Your cluster is operating normally.'
+                : diagnostics
+                  ? 'Your cluster requires attention.'
+                  : 'Waiting for diagnostic results.' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="diagnostic-footer">
+          <span>Critical findings</span>
+          <strong>{{ diagnostics?.critical_findings ?? '—' }}</strong>
+        </div>
+
+        <div class="diagnostic-footer">
+          <span>Warnings</span>
+          <strong>{{ diagnostics?.warning_findings ?? '—' }}</strong>
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- Recent Diagnostic Findings -->
+    <section class="panel findings-panel">
+
+      <div class="panel-header">
+        <div>
+          <h3>Recent Diagnostic Findings</h3>
+          <p>Detected infrastructure issues and recommendations</p>
+        </div>
+
+        <span class="health-badge">
+          {{ diagnostics?.total_findings ?? 0 }} findings
+        </span>
+      </div>
+
+      <div class="findings-list">
+
+        @if (diagnostics && diagnostics.findings.length > 0) {
+
+          @for (finding of diagnostics.findings; track $index) {
+
+            <div class="finding-item">
+
+              <div class="finding-main">
+
+                <div class="finding-info">
+                  <strong>{{ finding.name }}</strong>
+
+                  <span class="finding-meta">
+                    {{ finding.resource }} · {{ finding.namespace }}
+                  </span>
+                </div>
+
+                <span
+                  class="finding-severity"
+                  [class.warning]="finding.severity.toLowerCase() === 'warning'"
+                  [class.critical]="finding.severity.toLowerCase() === 'critical'">
+                  {{ finding.severity }}
+                </span>
+
+              </div>
+
+              <p class="finding-problem">
+                {{ finding.problem }}
+              </p>
+
+              <div class="finding-recommendation">
+                <strong>Recommendation:</strong>
+                {{ finding.recommendation }}
+              </div>
+
+            </div>
+
+          }
+
+        } @else if (diagnostics && diagnostics.findings.length === 0) {
+
+          <div class="empty-findings">
+            <strong>No issues detected</strong>
+            <p>Your Kubernetes cluster is operating normally.</p>
+          </div>
+
+        } @else {
+
+          <div class="empty-findings">
+            <strong>Loading diagnostic findings...</strong>
+            <p>Waiting for the diagnostic engine.</p>
+          </div>
+
+        }
+
+      </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <span>KubeOps Lab</span>
+      <span>Kubernetes Infrastructure Monitoring Platform</span>
+    </footer>
+
+  </main>
+</div>
