@@ -152,10 +152,11 @@ def get_nodes():
         "ready_nodes": sum(1 for node in nodes if node["status"] == "Ready"),
         "nodes": nodes
     }
+
 def get_pods():
     """
     Retrieve pods from all namespaces.
-    Detect container errors and count restarts.
+    Detect current container issues and preserve restart history.
     """
     v1 = get_kubernetes_client()
     response = v1.list_pod_for_all_namespaces()
@@ -167,7 +168,7 @@ def get_pods():
         container_statuses = pod.status.container_statuses or []
 
         restart_count = sum(
-            container.restart_count
+            container.restart_count or 0
             for container in container_statuses
         )
 
@@ -176,12 +177,27 @@ def get_pods():
             if container.ready
         )
 
-        issues = []
+        total_containers = len(container_statuses)
 
-        # Detect container waiting or termination errors
+        # A pod is healthy only when all its containers are running and ready.
+        is_ready = (
+            total_containers > 0
+            and ready_containers == total_containers
+            and all(
+                container.state
+                and container.state.running
+                for container in container_statuses
+            )
+        )
+
+        issues = []
+        container_history = []
+
         for container in container_statuses:
             state = container.state
+            last_state = container.last_state
 
+            # Detect CURRENT container problems.
             if state and state.waiting and state.waiting.reason:
                 issues.append({
                     "container": container.name,
@@ -189,34 +205,75 @@ def get_pods():
                     "message": state.waiting.message
                 })
 
-            if state and state.terminated and state.terminated.exit_code != 0:
+            if (
+                state
+                and state.terminated
+                and state.terminated.exit_code != 0
+            ):
                 issues.append({
                     "container": container.name,
-                    "reason": state.terminated.reason or "Terminated",
+                    "reason": (
+                        state.terminated.reason or "Terminated"
+                    ),
                     "message": state.terminated.message
                 })
+
+            # Preserve previous termination as historical information.
+            last_termination = None
+
+            if last_state and last_state.terminated:
+                termination = last_state.terminated
+
+                last_termination = {
+                    "reason": termination.reason,
+                    "exit_code": termination.exit_code,
+                    "started_at": (
+                        termination.started_at.isoformat()
+                        if termination.started_at else None
+                    ),
+                    "finished_at": (
+                        termination.finished_at.isoformat()
+                        if termination.finished_at else None
+                    )
+                }
+
+            container_history.append({
+                "container": container.name,
+                "restart_count": container.restart_count or 0,
+                "ready": container.ready,
+                "last_termination": last_termination
+            })
 
         pods.append({
             "name": pod.metadata.name,
             "namespace": pod.metadata.namespace,
             "status": phase,
             "node": pod.spec.node_name,
+            "ready": is_ready,
             "ready_containers": ready_containers,
-            "total_containers": len(container_statuses),
+            "total_containers": total_containers,
             "restart_count": restart_count,
+            "container_history": container_history,
             "issues": issues
         })
 
     return {
         "total_pods": len(pods),
-        "running": sum(1 for pod in pods if pod["status"] == "Running"),
-        "pending": sum(1 for pod in pods if pod["status"] == "Pending"),
-        "failed": sum(1 for pod in pods if pod["status"] == "Failed"),
+        "running": sum(
+            1 for pod in pods if pod["status"] == "Running"
+        ),
+        "pending": sum(
+            1 for pod in pods if pod["status"] == "Pending"
+        ),
+        "failed": sum(
+            1 for pod in pods if pod["status"] == "Failed"
+        ),
         "pods_with_restarts": sum(
             1 for pod in pods if pod["restart_count"] > 0
         ),
         "pods": pods
     }
+
 def get_namespaces():
     """
     Retrieve all namespaces from the Kubernetes cluster.
