@@ -1,5 +1,4 @@
-
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -23,6 +22,7 @@ export interface ClusterOverview {
     active: number;
   };
 }
+
 export interface DiagnosticFinding {
   severity: string;
   resource: string;
@@ -43,6 +43,65 @@ export interface ClusterDiagnostics {
   total_findings: number;
   findings: DiagnosticFinding[];
 }
+
+export interface CpuNodeMetric {
+  node: string;
+  cpu_cores: number;
+  cpu_millicores: number;
+}
+
+export interface CpuContainerMetric {
+  node: string;
+  namespace: string;
+  pod: string;
+  container: string;
+  cpu_cores: number;
+  cpu_millicores: number;
+}
+
+export interface CpuMetrics {
+  metric: string;
+  unit: string;
+  period: string;
+  nodes: CpuNodeMetric[];
+  containers: CpuContainerMetric[];
+}
+
+export interface MemoryNodeMetric {
+  node: string;
+  memory_bytes: number;
+  memory_mib: number;
+}
+
+export interface MemoryContainerMetric {
+  node: string;
+  namespace: string;
+  pod: string;
+  container: string;
+  memory_bytes: number;
+  memory_mib: number;
+}
+
+export interface MemoryMetrics {
+  metric: string;
+  unit: string;
+  nodes: MemoryNodeMetric[];
+  containers: MemoryContainerMetric[];
+}
+
+export interface PrometheusNode {
+  name: string;
+  internal_ip: string;
+  kubernetes_version: string;
+  node_exporter_up: boolean;
+}
+
+export interface PrometheusNodeMetrics {
+  total_nodes: number;
+  node_exporter_up: number;
+  nodes: PrometheusNode[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -54,9 +113,28 @@ export class Cluster {
       `${API_URL}/cluster/overview`
     );
   }
-getDiagnostics(): Observable<ClusterDiagnostics> {
-  return this.http.get<ClusterDiagnostics>(
-    `${API_URL}/cluster/diagnostics`
-  );
-}
+
+  getDiagnostics(): Observable<ClusterDiagnostics> {
+    return this.http.get<ClusterDiagnostics>(
+      `${API_URL}/cluster/diagnostics`
+    );
+  }
+
+  getCpuMetrics(): Observable<CpuMetrics> {
+    return this.http.get<CpuMetrics>(
+      `${API_URL}/metrics/cpu`
+    );
+  }
+
+  getMemoryMetrics(): Observable<MemoryMetrics> {
+    return this.http.get<MemoryMetrics>(
+      `${API_URL}/metrics/memory`
+    );
+  }
+
+  getPrometheusNodes(): Observable<PrometheusNodeMetrics> {
+    return this.http.get<PrometheusNodeMetrics>(
+      `${API_URL}/metrics/nodes`
+    );
+  }
 }

@@ -276,6 +276,242 @@
 
     </section>
 
+    <!-- Prometheus Resource Monitoring -->
+    <section class="monitoring-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Resource Monitoring</h2>
+          <p>Real-time Kubernetes resource utilization powered by Prometheus</p>
+        </div>
+
+        <div class="monitoring-live">
+          <span class="status-dot"></span>
+          {{ metricsError ? 'Metrics unavailable' : metricsLoading ? 'Connecting...' : 'Live monitoring' }}
+        </div>
+      </div>
+
+      @if (metricsError) {
+        <div class="metrics-error">
+          {{ metricsError }}
+        </div>
+      }
+
+      <!-- Node Exporter status -->
+      <div class="monitoring-summary">
+        <div>
+          <span class="summary-label">Monitored nodes</span>
+          <strong>
+            {{ prometheusNodes?.node_exporter_up ?? '—' }}
+            /
+            {{ prometheusNodes?.total_nodes ?? '—' }}
+          </strong>
+        </div>
+
+        <div>
+          <span class="summary-label">Monitoring provider</span>
+          <strong>Prometheus</strong>
+        </div>
+
+        <div>
+          <span class="summary-label">Refresh interval</span>
+          <strong>30 seconds</strong>
+        </div>
+
+        <div>
+          <span class="summary-label">Last update</span>
+          <strong>
+            {{ lastMetricsUpdate ? (lastMetricsUpdate | date:'HH:mm:ss') : 'Waiting...' }}
+          </strong>
+        </div>
+      </div>
+
+      <!-- CPU and Memory by node -->
+      <div class="resource-grid">
+
+        <article class="panel resource-panel">
+          <div class="panel-header">
+            <div>
+              <h3>CPU Usage by Node</h3>
+              <p>Current CPU consumption in millicores</p>
+            </div>
+            <span class="resource-icon cpu-icon">CPU</span>
+          </div>
+
+          @if (cpuMetrics && cpuMetrics.nodes.length > 0) {
+            @for (node of cpuMetrics.nodes; track node.node) {
+              <div class="resource-item">
+                <div class="resource-item-header">
+                  <strong>{{ node.node }}</strong>
+                  <span>{{ node.cpu_millicores | number:'1.1-2' }} mCPU</span>
+                </div>
+
+                <div class="resource-track">
+                  <div
+                    class="resource-fill cpu-fill"
+                    [style.width.%]="(node.cpu_millicores / maxNodeCpu) * 100">
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <p class="metrics-empty">
+              {{ metricsLoading ? 'Loading CPU metrics...' : 'No CPU metrics available.' }}
+            </p>
+          }
+        </article>
+
+        <article class="panel resource-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Memory Usage by Node</h3>
+              <p>Container working set in MiB</p>
+            </div>
+            <span class="resource-icon memory-icon">RAM</span>
+          </div>
+
+          @if (memoryMetrics && memoryMetrics.nodes.length > 0) {
+            @for (node of memoryMetrics.nodes; track node.node) {
+              <div class="resource-item">
+                <div class="resource-item-header">
+                  <strong>{{ node.node }}</strong>
+                  <span>{{ node.memory_mib | number:'1.1-2' }} MiB</span>
+                </div>
+
+                <div class="resource-track">
+                  <div
+                    class="resource-fill memory-fill"
+                    [style.width.%]="(node.memory_mib / maxNodeMemory) * 100">
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <p class="metrics-empty">
+              {{ metricsLoading ? 'Loading memory metrics...' : 'No memory metrics available.' }}
+            </p>
+          }
+        </article>
+
+      </div>
+
+      <!-- Node Exporter availability -->
+      <article class="panel nodes-monitor-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Node Monitoring Status</h3>
+            <p>Prometheus Node Exporter availability</p>
+          </div>
+        </div>
+
+        @if (prometheusNodes) {
+          <div class="node-status-grid">
+            @for (node of prometheusNodes.nodes; track node.name) {
+              <div class="node-status-card">
+                <div class="node-status-heading">
+                  <strong>{{ node.name }}</strong>
+                  <span
+                    class="node-exporter-status"
+                    [class.online]="node.node_exporter_up"
+                    [class.offline]="!node.node_exporter_up">
+                    {{ node.node_exporter_up ? 'UP' : 'DOWN' }}
+                  </span>
+                </div>
+
+                <span>{{ node.internal_ip }}</span>
+                <small>Kubernetes {{ node.kubernetes_version }}</small>
+              </div>
+            }
+          </div>
+        }
+      </article>
+
+      <!-- Top CPU Containers -->
+      <article class="panel metrics-table-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Top 5 CPU Consumers</h3>
+            <p>Containers ranked by CPU usage</p>
+          </div>
+          <span class="resource-icon cpu-icon">CPU</span>
+        </div>
+
+        @if (topCpuContainers.length > 0) {
+          <div class="metrics-table-wrapper">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Container</th>
+                  <th>Namespace</th>
+                  <th>Node</th>
+                  <th>CPU</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (container of topCpuContainers; track $index) {
+                  <tr>
+                    <td>{{ container.container }}</td>
+                    <td>{{ container.namespace }}</td>
+                    <td>{{ container.node }}</td>
+                    <td class="metric-value">
+                      {{ container.cpu_millicores | number:'1.2-2' }} mCPU
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="metrics-empty">
+            {{ metricsLoading ? 'Loading CPU consumers...' : 'No CPU data available.' }}
+          </p>
+        }
+      </article>
+
+      <!-- Top Memory Containers -->
+      <article class="panel metrics-table-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Top 5 Memory Consumers</h3>
+            <p>Containers ranked by memory usage</p>
+          </div>
+          <span class="resource-icon memory-icon">RAM</span>
+        </div>
+
+        @if (topMemoryContainers.length > 0) {
+          <div class="metrics-table-wrapper">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Container</th>
+                  <th>Namespace</th>
+                  <th>Node</th>
+                  <th>Memory</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (container of topMemoryContainers; track $index) {
+                  <tr>
+                    <td>{{ container.container }}</td>
+                    <td>{{ container.namespace }}</td>
+                    <td>{{ container.node }}</td>
+                    <td class="metric-value">
+                      {{ container.memory_mib | number:'1.1-2' }} MiB
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="metrics-empty">
+            {{ metricsLoading ? 'Loading memory consumers...' : 'No memory data available.' }}
+          </p>
+        }
+      </article>
+
+    </section>
+
     <!-- Recent Diagnostic Findings -->
     <section class="panel findings-panel">
 
