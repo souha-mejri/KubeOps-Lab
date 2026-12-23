@@ -1,0 +1,102 @@
+<section class="page-content">
+
+  <!-- Page introduction -->
+  <div class="section-heading">
+    <div>
+      <h2>Cluster Nodes</h2>
+      <p>Monitor the status and configuration of your Kubernetes nodes.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadNodes()">
+      Refresh
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="panel">
+      <p>Loading cluster nodes...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (!loading && error) {
+    <div class="panel">
+      <p>{{ error }}</p>
+      <button class="refresh-button" (click)="loadNodes()">Retry</button>
+    </div>
+  }
+
+  @if (!loading && data) {
+
+    <!-- Summary cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Nodes</span>
+        <h3>{{ data.total_nodes }}</h3>
+        <span class="stat-description">Nodes in the cluster</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Ready Nodes</span>
+        <h3>{{ data.ready_nodes }}</h3>
+        <span class="stat-description">Available nodes</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Not Ready</span>
+        <h3>{{ data.total_nodes - data.ready_nodes }}</h3>
+        <span class="stat-description">Nodes requiring attention</span>
+      </div>
+    </div>
+
+    <!-- Nodes table -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Node Inventory</h3>
+          <p>Detailed information about cluster nodes</p>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Node Name</th>
+              <th>Status</th>
+              <th>Internal IP</th>
+              <th>Kubernetes Version</th>
+              <th>Architecture</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (node of data.nodes; track node.name) {
+              <tr>
+                <td>{{ node.name }}</td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-healthy]="node.status === 'Ready'"
+                    [class.status-critical]="node.status !== 'Ready'">
+                    {{ node.status }}
+                  </span>
+                </td>
+
+                <td>{{ node.ip || 'N/A' }}</td>
+                <td>{{ node.kubernetes_version }}</td>
+                <td>{{ node.architecture }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">No nodes found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

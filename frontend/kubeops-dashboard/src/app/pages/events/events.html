@@ -1,0 +1,93 @@
+<section class="page-content">
+  <div class="section-heading">
+    <div>
+      <h2>Kubernetes Events</h2>
+      <p>Review cluster activity, warnings and resource events.</p>
+    </div>
+    <button class="refresh-button" (click)="loadEvents()">Refresh</button>
+  </div>
+
+  @if (loading) {
+    <div class="panel"><p>Loading Kubernetes events...</p></div>
+  }
+
+  @if (!loading && error) {
+    <div class="panel">
+      <p>{{ error }}</p>
+      <button class="refresh-button" (click)="loadEvents()">Retry</button>
+    </div>
+  }
+
+  @if (!loading && data) {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Events</span>
+        <h3>{{ data.total_events }}</h3>
+        <span class="stat-description">Events detected</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Normal</span>
+        <h3>{{ data.normal_events }}</h3>
+        <span class="stat-description">Normal events</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Warnings</span>
+        <h3>{{ data.warning_events }}</h3>
+        <span class="stat-description">Events requiring attention</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Event History</h3>
+          <p>Recent events reported by the Kubernetes API</p>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Reason</th>
+              <th>Namespace</th>
+              <th>Resource</th>
+              <th>Count</th>
+              <th>Last Seen</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (event of data.events; track event.name + event.namespace + event.reason) {
+              <tr>
+                <td>
+                  <span class="status-badge"
+                    [class.status-healthy]="event.type === 'Normal'"
+                    [class.status-warning]="event.type === 'Warning'">
+                    {{ event.type }}
+                  </span>
+                </td>
+                <td>{{ event.reason || 'N/A' }}</td>
+                <td>{{ event.namespace || 'N/A' }}</td>
+                <td>{{ event.object_kind || 'N/A' }} / {{ event.object_name || event.name }}</td>
+                <td>{{ event.count }}</td>
+                <td>{{ event.last_timestamp || 'N/A' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">No Kubernetes events found.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @for (event of data.events; track event.name + event.namespace + event.reason) {
+        @if (event.message) {
+          <div class="event-message">
+            <strong>{{ event.reason || event.type }}</strong>
+            <p>{{ event.message }}</p>
+          </div>
+        }
+      }
+    </div>
+  }
+</section>

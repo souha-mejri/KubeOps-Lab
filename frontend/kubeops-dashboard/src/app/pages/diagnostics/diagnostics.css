@@ -1,0 +1,135 @@
+:host {
+  display: block;
+}
+
+.page-content {
+  width: 100%;
+}
+
+.refresh-button {
+  padding: 10px 16px;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.refresh-button:hover {
+  background: #eff6ff;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-healthy {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.empty-state {
+  padding: 18px;
+  color: #64748b;
+}
+
+.issue-item,
+.finding-item,
+.event-message {
+  padding: 16px;
+  margin-top: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.issue-item p,
+.finding-item p,
+.event-message p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.finding-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.finding-meta {
+  font-size: 12px;
+}
+
+.diagnostic-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.diagnostic-status h3 {
+  margin: 10px 0 0;
+  font-size: 24px;
+}
+
+.coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.coverage-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.coverage-grid strong {
+  color: #172033;
+  font-size: 24px;
+}
+
+.coverage-grid span {
+  color: #7d899b;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .coverage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .diagnostic-status {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

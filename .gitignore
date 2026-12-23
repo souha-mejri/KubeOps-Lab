@@ -30,3 +30,16 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local backups
+*.backup
+*.bak
+backup/
+*-backup.yaml
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*github_pat*
+*token*

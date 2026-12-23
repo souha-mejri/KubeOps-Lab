@@ -1,9 +1,9 @@
-﻿
+
 /* ========================================
    KUBEOPS LAB - PROFESSIONAL DASHBOARD
 ======================================== */
 
-:host {
+app-root {
   display: block;
   min-height: 100vh;
 }

@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -42,6 +42,98 @@ export interface ClusterDiagnostics {
   warning_findings: number;
   total_findings: number;
   findings: DiagnosticFinding[];
+}
+
+export interface ClusterNode {
+  name: string;
+  status: string;
+  ip: string | null;
+  kubernetes_version: string;
+  architecture: string;
+}
+
+export interface NodesResponse {
+  total_nodes: number;
+  ready_nodes: number;
+  nodes: ClusterNode[];
+}
+
+export interface PodIssue {
+  container: string;
+  reason: string;
+  message: string | null;
+}
+
+export interface ContainerTermination {
+  reason: string | null;
+  exit_code: number | null;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface ContainerHistory {
+  container: string;
+  restart_count: number;
+  ready: boolean;
+  last_termination: ContainerTermination | null;
+}
+
+export interface ClusterPod {
+  name: string;
+  namespace: string;
+  status: string;
+  node: string | null;
+  ready: boolean;
+  ready_containers: number;
+  total_containers: number;
+  restart_count: number;
+  container_history: ContainerHistory[];
+  issues: PodIssue[];
+}
+
+export interface PodsResponse {
+  total_pods: number;
+  running: number;
+  pending: number;
+  failed: number;
+  pods_with_restarts: number;
+  pods: ClusterPod[];
+}
+
+export interface ClusterDeployment {
+  name: string;
+  namespace: string;
+  desired_replicas: number;
+  ready_replicas: number;
+  available_replicas: number;
+  status: string;
+}
+
+export interface DeploymentsResponse {
+  total_deployments: number;
+  healthy: number;
+  degraded: number;
+  deployments: ClusterDeployment[];
+}
+
+export interface ClusterEvent {
+  name: string;
+  namespace: string;
+  type: string;
+  reason: string | null;
+  message: string | null;
+  object_kind: string | null;
+  object_name: string | null;
+  count: number;
+  first_timestamp: string | null;
+  last_timestamp: string | null;
+}
+
+export interface EventsResponse {
+  total_events: number;
+  warning_events: number;
+  normal_events: number;
+  events: ClusterEvent[];
 }
 
 export interface CpuNodeMetric {
@@ -111,6 +203,30 @@ export class Cluster {
   getOverview(): Observable<ClusterOverview> {
     return this.http.get<ClusterOverview>(
       `${API_URL}/cluster/overview`
+    );
+  }
+
+  getNodes(): Observable<NodesResponse> {
+    return this.http.get<NodesResponse>(
+      `${API_URL}/cluster/nodes`
+    );
+  }
+
+  getPods(): Observable<PodsResponse> {
+    return this.http.get<PodsResponse>(
+      `${API_URL}/cluster/pods`
+    );
+  }
+
+  getDeployments(): Observable<DeploymentsResponse> {
+    return this.http.get<DeploymentsResponse>(
+      `${API_URL}/cluster/deployments`
+    );
+  }
+
+  getEvents(): Observable<EventsResponse> {
+    return this.http.get<EventsResponse>(
+      `${API_URL}/cluster/events`
     );
   }
 

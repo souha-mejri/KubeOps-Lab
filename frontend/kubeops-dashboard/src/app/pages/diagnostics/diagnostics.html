@@ -1,0 +1,94 @@
+<section class="page-content">
+  <div class="section-heading">
+    <div>
+      <h2>Cluster Diagnostics</h2>
+      <p>Detect infrastructure issues and review recommendations.</p>
+    </div>
+    <button class="refresh-button" (click)="loadDiagnostics()">Refresh</button>
+  </div>
+
+  @if (loading) {
+    <div class="panel"><p>Running diagnostics...</p></div>
+  }
+
+  @if (!loading && error) {
+    <div class="panel">
+      <p>{{ error }}</p>
+      <button class="refresh-button" (click)="loadDiagnostics()">Retry</button>
+    </div>
+  }
+
+  @if (!loading && data) {
+    <div class="panel diagnostic-status">
+      <div>
+        <span class="stat-label">Overall Cluster Status</span>
+        <h3>{{ data.overall_status }}</h3>
+      </div>
+      <span class="status-badge"
+        [class.status-healthy]="data.overall_status.toLowerCase() === 'healthy'"
+        [class.status-warning]="data.overall_status.toLowerCase() !== 'healthy'">
+        {{ data.overall_status }}
+      </span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Findings</span>
+        <h3>{{ data.total_findings }}</h3>
+        <span class="stat-description">Detected issues</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Critical</span>
+        <h3>{{ data.critical_findings }}</h3>
+        <span class="stat-description">Critical findings</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Warnings</span>
+        <h3>{{ data.warning_findings }}</h3>
+        <span class="stat-description">Warnings detected</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Diagnostic Coverage</h3>
+          <p>Resources checked by the diagnostic engine</p>
+        </div>
+      </div>
+      <div class="coverage-grid">
+        <div><strong>{{ data.nodes_checked }}</strong><span>Nodes checked</span></div>
+        <div><strong>{{ data.pods_checked }}</strong><span>Pods checked</span></div>
+        <div><strong>{{ data.deployments_checked }}</strong><span>Deployments checked</span></div>
+        <div><strong>{{ data.events_checked }}</strong><span>Events checked</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Findings & Recommendations</h3>
+          <p>Problems identified by the diagnostic engine</p>
+        </div>
+      </div>
+
+      @for (finding of data.findings; track finding.resource + finding.namespace + finding.name + finding.problem) {
+        <div class="finding-item">
+          <div class="finding-heading">
+            <strong>{{ finding.resource }}: {{ finding.name }}</strong>
+            <span class="status-badge"
+              [class.status-critical]="finding.severity.toLowerCase() === 'critical'"
+              [class.status-warning]="finding.severity.toLowerCase() !== 'critical'">
+              {{ finding.severity }}
+            </span>
+          </div>
+          <p class="finding-meta">Namespace: {{ finding.namespace || 'N/A' }}</p>
+          <p><strong>Problem:</strong> {{ finding.problem }}</p>
+          <p><strong>Recommendation:</strong> {{ finding.recommendation }}</p>
+        </div>
+      } @empty {
+        <p class="empty-state">No diagnostic findings. Your cluster looks healthy.</p>
+      }
+    </div>
+  }
+</section>

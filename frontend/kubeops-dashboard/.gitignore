@@ -42,3 +42,16 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local backups
+*.backup
+*.bak
+backup/
+*-backup.yaml
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*github_pat*
+*token*
