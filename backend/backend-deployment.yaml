@@ -18,7 +18,7 @@ spec:
       serviceAccountName: kubeops-monitor
       containers:
         - name: backend
-          image: souhamjr/kubeops-backend:v1
+          image: souhamjr/kubeops-backend:v5
           imagePullPolicy: Always
           ports:
             - name: http
