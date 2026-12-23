@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: souhamjr/kubeops-frontend:v1
+          image: souhamjr/kubeops-frontend:v2
           imagePullPolicy: Always
           ports:
             - containerPort: 80
