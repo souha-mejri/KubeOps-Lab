@@ -4,36 +4,35 @@
 
 KubeOps Lab is a cloud-native platform designed to monitor Kubernetes infrastructure, inspect cluster resources, and identify operational issues through a centralized web dashboard.
 
-The project combines an Angular frontend, a FastAPI backend, Kubernetes API integration, Prometheus metrics collection, and Grafana visualization.
+The project combines an Angular frontend, a FastAPI backend, Kubernetes API integration, Prometheus metrics collection, Grafana visualization, and security scanning with Trivy.
 
 ---
 
 ## Architecture
 
 ```text
-                    User
-                      |
-                      v
-             Angular Dashboard
-                NodePort 30081
-                      |
-                      v
-               FastAPI Backend
-                NodePort 30080
-                      |
-             +--------+---------+
-             |                  |
-             v                  v
-       Kubernetes API       Prometheus
-             |                  |
-             v                  v
-       Cluster Resources     Grafana
-         - Nodes
-         - Pods
-         - Deployments
-         - Namespaces
-         - Events
-
+                       User
+                         |
+                         v
+                Angular Dashboard
+                   NodePort 30081
+                         |
+                         v
+                  FastAPI Backend
+                   NodePort 30080
+                         |
+              +----------+----------+
+              |                     |
+              v                     v
+        Kubernetes API          Prometheus
+              |                     |
+              v                     v
+        Cluster Resources        Grafana
+          - Nodes
+          - Pods
+          - Deployments
+          - Namespaces
+          - Events
 ```
 
 ## Infrastructure
@@ -74,9 +73,10 @@ The Kubernetes cluster is deployed on three Ubuntu virtual machines using VMware
 | Containers | Docker |
 | Orchestration | Kubernetes, containerd |
 | Networking | Calico, Kubernetes Services, NodePort |
-| Monitoring | Prometheus, Grafana |
+| Monitoring | Prometheus, Grafana, Node Exporter |
+| Security Scanning | Trivy |
 | Testing | Pytest, HTTPX |
-| CI | GitHub Actions |
+| CI/CD | GitHub Actions |
 | Version Control | Git, GitHub |
 
 ## Project Structure
@@ -101,6 +101,11 @@ KubeOps-Lab/
 │   └── frontend-service.yaml
 ├── kubernetes/
 │   └── rbac.yaml
+├── docs/
+│   └── screenshots/
+│       ├── trivy-image-scan.png
+│       ├── trivy-filesystem-scan.png
+│       └── github-actions-security.png
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
@@ -222,14 +227,74 @@ pip install -r requirements-dev.txt
 pytest -v
 ```
 
+## Container and Dependency Security Scanning
+
+KubeOps Lab integrates **Trivy**, an open-source security scanner developed by Aqua Security, to identify vulnerabilities and potentially exposed secrets.
+
+### Security Checks
+
+Trivy supports the following security checks in the project:
+
+- **Container Image Scanning:** identifies known vulnerabilities in Docker images.
+- **Filesystem Scanning:** checks project files and dependencies for known vulnerabilities.
+- **Secret Scanning:** detects potentially exposed credentials and sensitive information.
+- **Severity Filtering:** focuses on HIGH and CRITICAL findings.
+
+### Local Security Scanning
+
+Install Trivy following the official documentation:
+
+https://trivy.dev/latest/getting-started/installation/
+
+#### 1. Scan a Docker image
+
+```bash
+sudo trivy image --severity HIGH,CRITICAL python:3.12-alpine
+```
+
+#### 2. Scan the project filesystem
+
+```bash
+trivy fs --scanners vuln,secret .
+```
+
+#### 3. Focus on HIGH and CRITICAL findings
+
+```bash
+trivy fs --scanners vuln,secret --severity HIGH,CRITICAL .
+```
+
+### CI/CD Security Integration
+
+Trivy is integrated into the GitHub Actions workflow to automate security checks.
+
+The security scanning stage helps identify vulnerabilities and exposed secrets during development.
+
+The configured scanner and severity thresholds determine which findings are reported and whether the pipeline fails.
+
+### Security Scan Screenshots
+
+#### Docker Image Vulnerability Scan
+
+![Trivy Image Scan](docs/screenshots/trivy-image-scan.png)
+
+#### Filesystem and Secret Scanning
+
+![Trivy Filesystem Scan](docs/screenshots/trivy-filesystem-scan.png)
+
+#### GitHub Actions Security Pipeline
+
+![GitHub Actions Security Scan](docs/screenshots/github-actions-security.png)
+
 ## Continuous Integration
 
 GitHub Actions runs automated validation on pushes and pull requests targeting the `main` branch.
 
-The workflow contains two jobs:
+The workflow includes the following jobs:
 
-1. **Backend tests:** installs Python dependencies and runs Pytest with Python 3.12.
-2. **Frontend build:** installs Node.js 22 dependencies and builds the Angular application.
+1. **Backend Tests:** installs Python dependencies and runs Pytest with Python 3.12.
+2. **Frontend Build:** installs Node.js 22 dependencies and builds the Angular application.
+3. **Security Scanning:** integrates Trivy to identify vulnerabilities and potentially exposed secrets.
 
 The workflow provides CI validation; Kubernetes deployment is performed separately using the deployment manifests.
 
